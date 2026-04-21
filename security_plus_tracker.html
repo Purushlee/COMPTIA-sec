@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CompTIA Security+ SY0-701 Study Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #0f1629;
+    --surface2: #151d35;
+    --surface3: #1c2540;
+    --border: #1e2d4a;
+    --border2: #253355;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --accent3: #93c5fd;
+    --green: #10b981;
+    --green2: #34d399;
+    --yellow: #f59e0b;
+    --yellow2: #fcd34d;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+    --cyan: #06b6d4;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --radius: 12px;
+    --radius2: 8px;
+  }
+  .light {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --surface2: #f8faff;
+    --surface3: #eef2ff;
+    --border: #e0e7ff;
+    --border2: #c7d2fe;
+    --accent: #3b82f6;
+    --accent2: #2563eb;
+    --accent3: #1d4ed8;
+    --green: #059669;
+    --green2: #10b981;
+    --yellow: #d97706;
+    --yellow2: #f59e0b;
+    --red: #dc2626;
+    --purple: #7c3aed;
+    --cyan: #0891b2;
+    --text: #0f172a;
+    --text2: #334155;
+    --text3: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Layout */
+  .app-shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 240px; min-width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+    transition: all 0.3s;
+    z-index: 100;
+  }
+  .sidebar-collapsed { width: 60px; min-width: 60px; }
+  .main { flex: 1; overflow-x: hidden; }
+  .top-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+  /* Sidebar */
+  .sidebar-logo {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .logo-text { font-size: 13px; font-weight: 700; line-height: 1.3; overflow: hidden; }
+  .logo-sub { font-size: 10px; color: var(--text3); font-weight: 400; margin-top: 1px; }
+  .nav-section { padding: 12px 8px; }
+  .nav-label { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 1px; padding: 0 8px; margin-bottom: 4px; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: var(--radius2);
+    cursor: pointer; font-size: 13px; color: var(--text2);
+    transition: all 0.15s; margin-bottom: 2px; white-space: nowrap; overflow: hidden;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(59,130,246,0.15); color: var(--accent2); font-weight: 600; }
+  .nav-icon { font-size: 16px; flex-shrink: 0; }
+
+  /* Buttons */
+  .btn {
+    padding: 8px 16px; border-radius: var(--radius2); border: none;
+    font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+  .btn-danger:hover { background: rgba(239,68,68,0.2); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-xs { padding: 3px 8px; font-size: 11px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    transition: all 0.2s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-title { font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .stat-val { font-size: 32px; font-weight: 800; line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+  /* Progress bar */
+  .progress-track {
+    background: var(--surface3); border-radius: 999px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute; right: 0; top: 0; bottom: 0; width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+    border-radius: 0 999px 999px 0;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--accent2); }
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--green2); }
+  .badge-yellow { background: rgba(245,158,11,0.15); color: var(--yellow2); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+  .badge-purple { background: rgba(139,92,246,0.15); color: var(--purple); }
+  .badge-cyan { background: rgba(6,182,212,0.15); color: var(--cyan); }
+  .badge-gray { background: var(--surface3); color: var(--text3); }
+
+  /* Status toggle */
+  .status-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; border: none;
+    font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .status-not-started { background: var(--surface3); color: var(--text3); }
+  .status-not-started:hover { background: var(--border2); color: var(--text2); }
+  .status-in-progress { background: rgba(245,158,11,0.15); color: var(--yellow); border: 1px solid rgba(245,158,11,0.25); }
+  .status-in-progress:hover { background: rgba(245,158,11,0.25); }
+  .status-completed { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.25); }
+  .status-completed:hover { background: rgba(16,185,129,0.25); }
+
+  /* Table */
+  .study-table { width: 100%; border-collapse: collapse; }
+  .study-table th {
+    text-align: left; padding: 10px 12px;
+    font-size: 11px; font-weight: 700; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    background: var(--surface2); border-bottom: 1px solid var(--border);
+    position: sticky; top: 60px;
+  }
+  .study-table td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    font-size: 13px; vertical-align: middle;
+  }
+  .study-table tr { transition: background 0.1s; }
+  .study-table tr:hover td { background: var(--surface2); }
+  .study-table tr.row-completed td { background: rgba(16,185,129,0.04); }
+  .study-table tr.row-in-progress td { background: rgba(245,158,11,0.04); }
+  .day-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 600; color: var(--text3);
+    background: var(--surface3); padding: 3px 8px; border-radius: 6px;
+    display: inline-block;
+  }
+  .topic-cell { font-size: 13px; color: var(--text); max-width: 260px; }
+  .topic-cell .chapter { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .notes-input {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; font-size: 12px;
+    color: var(--text); font-family: 'Sora', sans-serif;
+    width: 100%; min-width: 120px; outline: none; resize: none;
+    transition: border 0.15s; height: 32px;
+  }
+  .notes-input:focus { border-color: var(--accent); height: 60px; }
+
+  /* Habit mini-checklist */
+  .habit-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .habit-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 6px; font-size: 11px;
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface3); color: var(--text3);
+    transition: all 0.15s; user-select: none;
+  }
+  .habit-chip.checked {
+    background: rgba(59,130,246,0.12); color: var(--accent2);
+    border-color: rgba(59,130,246,0.3);
+  }
+  .habit-chip:hover { border-color: var(--accent); color: var(--text2); }
+
+  /* Weekly tracker */
+  .week-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; transition: all 0.2s;
+  }
+  .week-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .week-title { font-size: 14px; font-weight: 700; }
+  .week-notes {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-size: 12px;
+    color: var(--text2); font-family: 'Sora', sans-serif;
+    resize: none; outline: none; margin-top: 8px;
+    transition: border 0.15s;
+  }
+  .week-notes:focus { border-color: var(--accent); }
+
+  /* Domain filter */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .filter-chip {
+    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); cursor: pointer;
+    background: var(--surface2); color: var(--text2); transition: all 0.15s;
+  }
+  .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab {
+    padding: 10px 16px; font-size: 13px; font-weight: 600;
+    color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.15s; margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Domain progress mini bars */
+  .domain-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .domain-bar-label { font-size: 12px; color: var(--text2); width: 20px; text-align: center; font-weight: 700; }
+  .domain-bar-name { font-size: 12px; color: var(--text2); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .domain-bar-track { flex: 2; background: var(--surface3); border-radius: 999px; height: 6px; overflow: hidden; }
+  .domain-bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s; }
+  .domain-bar-pct { font-size: 11px; color: var(--text3); width: 30px; text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    background: var(--surface); border: 1px solid var(--green);
+    color: var(--green2); padding: 10px 16px; border-radius: var(--radius2);
+    font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; backdrop-filter: blur(4px);
+  }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 16px; padding: 28px; width: 90%; max-width: 460px;
+  }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .modal-sub { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* Collapse */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; cursor: pointer; user-select: none;
+    border-bottom: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .section-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+  .topbar-title { font-size: 15px; font-weight: 700; flex: 1; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(1, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .content { padding: 12px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Domain color dots */
+  .d1 { background: #3b82f6; }
+  .d2 { background: #8b5cf6; }
+  .d3 { background: #06b6d4; }
+  .d4 { background: #10b981; }
+  .d5 { background: #f59e0b; }
+  .domain-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+
+  .empty-state { text-align: center; padding: 48px; color: var(--text3); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; }
+  
+  .streak-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(239,68,68,0.1));
+    border: 1px solid rgba(245,158,11,0.3); border-radius: 999px;
+    padding: 4px 12px; font-size: 12px; font-weight: 700; color: var(--yellow);
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useMemo } = React;
+
+// ── STUDY PLAN DATA ─────────────────────────────────────────────────────────
+const STUDY_PLAN = [
+  // Domain 1: General Security Concepts (Days 1–10)
+  { day:1, domain:1, chapter:"Ch.1", topic:"Security Controls: Categories & Types", desc:"Technical, Managerial, Operational, Physical controls" },
+  { day:2, domain:1, chapter:"Ch.1", topic:"Practice: Security Controls MCQs", desc:"Review questions + practice exam" },
+  { day:3, domain:1, chapter:"Ch.2", topic:"Fundamental Security Concepts: CIA Triad", desc:"Confidentiality, Integrity, Availability, Non-Repudiation" },
+  { day:4, domain:1, chapter:"Ch.2", topic:"AAA, Zero Trust, Physical Security & Deception Tech", desc:"Authentication, Authorization, Accounting + Gap Analysis" },
+  { day:5, domain:1, chapter:"Ch.2", topic:"Practice: Domain 1.1 & 1.2 Review", desc:"Chapter review questions + exam objectives" },
+  { day:6, domain:1, chapter:"Ch.3", topic:"Change Management Processes & Security Impact", desc:"Change management, Technical implications, Documentation" },
+  { day:7, domain:1, chapter:"Ch.4", topic:"Cryptographic Solutions: PKI & Encryption", desc:"Public Key Infrastructure, Symmetric/Asymmetric encryption" },
+  { day:8, domain:1, chapter:"Ch.4", topic:"Hashing, Salting, Digital Signatures & Certificates", desc:"Key stretching, Blockchain, Open public ledger" },
+  { day:9, domain:1, chapter:"Ch.4", topic:"Practice: Domain 1.3 & 1.4 Review", desc:"Cryptography-focused practice questions" },
+  { day:10, domain:1, chapter:"Ch.1–4", topic:"Domain 1 Full Revision & Weak Area Drill", desc:"Full domain review, identify weak spots, re-study" },
+
+  // Domain 2: Threats, Vulnerabilities & Mitigations (Days 11–20)
+  { day:11, domain:2, chapter:"Ch.5", topic:"Threat Actors & Motivations", desc:"Nation-states, hacktivists, insiders, script kiddies" },
+  { day:12, domain:2, chapter:"Ch.6", topic:"Threat Vectors & Attack Surfaces", desc:"Message/image/file-based, voice, removable devices" },
+  { day:13, domain:2, chapter:"Ch.6", topic:"Social Engineering & Supply Chain Attacks", desc:"Phishing, vishing, unsecure networks, default credentials" },
+  { day:14, domain:2, chapter:"Ch.7", topic:"Vulnerability Types: Application & OS-Based", desc:"Web-based, hardware, virtualization, cloud vulnerabilities" },
+  { day:15, domain:2, chapter:"Ch.7", topic:"Supply Chain, Crypto & Zero-Day Vulnerabilities", desc:"Misconfiguration, mobile device, zero-day vulns" },
+  { day:16, domain:2, chapter:"Ch.8", topic:"Malware Attacks: Types & Indicators", desc:"Ransomware, trojans, RATs, worms, spyware, rootkits" },
+  { day:17, domain:2, chapter:"Ch.8", topic:"Network Attacks: DDoS, ARP Poisoning, DNS Attacks", desc:"Physical attacks, pivoting, RFID cloning, environmental" },
+  { day:18, domain:2, chapter:"Ch.9", topic:"Mitigation Techniques & Security Tools", desc:"Patching, EDR, segmentation, access control, allow/deny lists" },
+  { day:19, domain:2, chapter:"Ch.5–9", topic:"Practice: Domain 2 Review Questions", desc:"Full domain 2 practice exam + review" },
+  { day:20, domain:2, chapter:"Ch.5–9", topic:"Domain 2 Full Revision & Flashcard Drill", desc:"Consolidation session – terms, attack types, mitigations" },
+
+  // Domain 3: Security Architecture (Days 21–27)
+  { day:21, domain:3, chapter:"Ch.10", topic:"Security Architecture: Cloud vs. On-Prem vs. Hybrid", desc:"IaaS, PaaS, SaaS, shared responsibility model" },
+  { day:22, domain:3, chapter:"Ch.10", topic:"Network Segmentation: DMZ, VLANs, Microsegmentation", desc:"Zero trust architecture, SD-WAN, SASE" },
+  { day:23, domain:3, chapter:"Ch.11", topic:"Secure Network Infrastructure & Protocols", desc:"Firewalls, IDS/IPS, VPN, proxy servers, load balancers" },
+  { day:24, domain:3, chapter:"Ch.12", topic:"Data Protection: Encryption at Rest & In Transit", desc:"DLP, data sovereignty, classification, tokenization" },
+  { day:25, domain:3, chapter:"Ch.13", topic:"Resilience & Recovery: HA, Backups & Site Options", desc:"RTO, RPO, hot/warm/cold sites, RAID, redundancy" },
+  { day:26, domain:3, chapter:"Ch.10–13", topic:"Practice: Domain 3 Review Questions", desc:"Architecture-focused practice test" },
+  { day:27, domain:3, chapter:"Ch.10–13", topic:"Domain 3 Revision + Architecture Diagrams", desc:"Draw network diagrams, review key concepts" },
+
+  // Domain 4: Security Operations (Days 28–38)
+  { day:28, domain:4, chapter:"Ch.14", topic:"Security Baselines, Hardening & Mobile Device Mgmt", desc:"Secure baselines, hardening targets, MDM, wireless security" },
+  { day:29, domain:4, chapter:"Ch.14", topic:"Application Security: Sandboxing, WAF & Monitoring", desc:"Wi-Fi security, WPA3, RADIUS, crypto protocols" },
+  { day:30, domain:4, chapter:"Ch.15", topic:"Asset Management: Acquisition to Disposal", desc:"Asset tracking, accounting, decommissioning" },
+  { day:31, domain:4, chapter:"Ch.16", topic:"Vulnerability Management: Scanning & Assessment", desc:"SCAP, threat feeds, OSINT, pen testing, bug bounty" },
+  { day:32, domain:4, chapter:"Ch.16", topic:"CVE, CVSS, Prioritization & Remediation", desc:"Patch management, segmentation, validation, reporting" },
+  { day:33, domain:4, chapter:"Ch.17", topic:"Security Alerting & Monitoring Tools", desc:"SIEM, antivirus, DLP, SNMP traps, NetFlow, scanners" },
+  { day:34, domain:4, chapter:"Ch.18", topic:"Enterprise Capabilities: Firewalls, IDS/IPS & Filtering", desc:"ACLs, ports/protocols, zones, web/DNS/email filtering" },
+  { day:35, domain:4, chapter:"Ch.18", topic:"OS Security, Secure Protocols & NAC", desc:"Group Policy, SELinux, EDR, XDR, user behavior analytics" },
+  { day:36, domain:4, chapter:"Ch.19", topic:"Identity & Access Management: Provisioning & AD", desc:"Active Directory, Kerberos, deprovisioning, permissions" },
+  { day:37, domain:4, chapter:"Ch.19", topic:"SSO, MFA, PAM & Access Controls", desc:"Federation, biometrics, MAC/RBAC/ABAC, password mgmt" },
+  { day:38, domain:4, chapter:"Ch.20", topic:"Automation, Orchestration & Digital Forensics Basics", desc:"SOAR, IR process, forensics, chain of custody" },
+
+  // Domain 5: Security Program Management & Oversight (Days 39–44)
+  { day:39, domain:5, chapter:"Ch.21", topic:"Security Governance: Policies, Standards & Frameworks", desc:"ISO 27001, NIST, CIS, regulatory compliance" },
+  { day:40, domain:5, chapter:"Ch.21", topic:"Risk Management: Identification & Assessment", desc:"Risk types, likelihood, impact, risk register, treatment" },
+  { day:41, domain:5, chapter:"Ch.22", topic:"Third-Party Risk & Supply Chain Management", desc:"Vendor assessment, SLA, MOU, MSA, audits" },
+  { day:42, domain:5, chapter:"Ch.23", topic:"Data Privacy & Compliance Regulations", desc:"GDPR, CCPA, HIPAA, data subject rights, DPO" },
+  { day:43, domain:5, chapter:"Ch.24", topic:"Security Awareness & Training Programs", desc:"Phishing simulations, user training, security culture" },
+  { day:44, domain:5, chapter:"Ch.21–24", topic:"Domain 5 Review & Practice Questions", desc:"Full domain 5 practice exam" },
+  { day:45, domain:5, chapter:"All", topic:"Final Revision: Full Exam Simulation", desc:"Complete practice test, review all 5 domains, exam strategies" },
+];
+
+const DOMAIN_INFO = {
+  1: { name: "General Security Concepts", color: "#3b82f6", cls: "d1", badge: "badge-blue" },
+  2: { name: "Threats, Vulnerabilities & Mitigations", color: "#8b5cf6", cls: "d2", badge: "badge-purple" },
+  3: { name: "Security Architecture", color: "#06b6d4", cls: "d3", badge: "badge-cyan" },
+  4: { name: "Security Operations", color: "#10b981", cls: "d4", badge: "badge-green" },
+  5: { name: "Security Program Management", color: "#f59e0b", cls: "d5", badge: "badge-yellow" },
+};
+
+const HABITS = ["📚 Studied 2–3 hrs","🎬 Watched video","✏️ Practiced MCQs","📝 Notes updated"];
+
+const WEEKS = [
+  { label:"Week 1", days:[1,7], dates:"Days 1–7", theme:"Domain 1: Security Concepts" },
+  { label:"Week 2", days:[8,14], dates:"Days 8–14", theme:"Domain 1 Review + Domain 2 Start" },
+  { label:"Week 3", days:[15,21], dates:"Days 15–21", theme:"Domain 2 Finish + Domain 3 Start" },
+  { label:"Week 4", days:[22,28], dates:"Days 22–28", theme:"Domain 3 Finish + Domain 4 Start" },
+  { label:"Week 5", days:[29,38], dates:"Days 29–38", theme:"Domain 4 Deep Dive" },
+  { label:"Week 6", days:[39,45], dates:"Days 39–45", theme:"Domain 5 + Final Exam Prep" },
+];
+
+const STATUS_CYCLE = { "not-started":"in-progress", "in-progress":"completed", "completed":"not-started" };
+const STATUS_LABELS = { "not-started":"⬜ Not Started", "in-progress":"🟨 In Progress", "completed":"✅ Completed" };
+const STATUS_CLASSES = { "not-started":"status-not-started", "in-progress":"status-in-progress", "completed":"status-completed" };
+
+// ── STORAGE ──────────────────────────────────────────────────────────────────
+const LS_KEY = "secplus_tracker_v2";
+function loadData() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function saveData(d) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {}
+}
+function initData() {
+  const saved = loadData();
+  if (saved) return saved;
+  return {
+    statuses: Object.fromEntries(STUDY_PLAN.map(r => [r.day, "not-started"])),
+    notes: Object.fromEntries(STUDY_PLAN.map(r => [r.day, ""])),
+    habits: Object.fromEntries(STUDY_PLAN.map(r => [r.day, [false,false,false,false]])),
+    weekNotes: { 1:"",2:"",3:"",4:"",5:"",6:"" },
+  };
+}
+
+// ── COMPONENTS ───────────────────────────────────────────────────────────────
+function ProgressBar({ pct, h=8, glow=false }) {
+  return (
+    <div className="progress-track" style={{ height:h }}>
+      <div className="progress-fill" style={{ width:`${pct}%`, boxShadow: glow ? `0 0 12px rgba(59,130,246,0.5)` : undefined }} />
+    </div>
+  );
+}
+
+function Toast({ msg, onClose }) {
+  useEffect(() => {
+    const t = setTimeout(onClose, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  return <div className="toast">✅ {msg}</div>;
+}
+
+function ResetModal({ onConfirm, onCancel }) {
+  return (
+    <div className="modal-overlay" onClick={onCancel}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-title">⚠️ Reset Progress</div>
+        <div className="modal-sub">This will permanently erase all task statuses, notes, and habit tracking. This cannot be undone.</div>
+        <div className="modal-actions">
+          <button className="btn btn-ghost" onClick={onCancel}>Cancel</button>
+          <button className="btn btn-danger" onClick={onConfirm}>Reset Everything</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Dashboard({ data }) {
+  const statuses = data.statuses;
+  const total = STUDY_PLAN.length;
+  const completed = Object.values(statuses).filter(s => s === "completed").length;
+  const inProgress = Object.values(statuses).filter(s => s === "in-progress").length;
+  const pct = Math.round((completed / total) * 100);
+
+  const domainStats = [1,2,3,4,5].map(d => {
+    const days = STUDY_PLAN.filter(r => r.domain === d);
+    const done = days.filter(r => statuses[r.day] === "completed").length;
+    return { d, done, total: days.length, pct: Math.round((done/days.length)*100) };
+  });
+
+  const habitDone = Object.values(data.habits).flat().filter(Boolean).length;
+  const habitTotal = STUDY_PLAN.length * 4;
+
+  return (
+    <div>
+      {/* Hero stats */}
+      <div className="grid-4" style={{ marginBottom:20 }}>
+        <div className="card" style={{ background:'linear-gradient(135deg, rgba(59,130,246,0.15), rgba(139,92,246,0.1))', borderColor:'rgba(59,130,246,0.3)' }}>
+          <div className="card-title">Overall Progress</div>
+          <div className="stat-val" style={{ color:'#60a5fa' }}>{pct}%</div>
+          <div style={{ marginTop:10 }}><ProgressBar pct={pct} h={6} glow /></div>
+          <div className="stat-sub" style={{ marginTop:6 }}>{completed} of {total} days done</div>
+        </div>
+        <div className="card">
+          <div className="card-title">Completed Days</div>
+          <div className="stat-val" style={{ color:'var(--green2)' }}>{completed}</div>
+          <div className="stat-sub">🏆 {Math.round(pct)}% of plan</div>
+        </div>
+        <div className="card">
+          <div className="card-title">In Progress</div>
+          <div className="stat-val" style={{ color:'var(--yellow2)' }}>{inProgress}</div>
+          <div className="stat-sub">🔥 Currently active</div>
+        </div>
+        <div className="card">
+          <div className="card-title">Days Remaining</div>
+          <div className="stat-val" style={{ color:'var(--text3)' }}>{total - completed - inProgress}</div>
+          <div className="stat-sub">📅 Not started yet</div>
+        </div>
+      </div>
+
+      <div className="grid-2" style={{ marginBottom:20 }}>
+        {/* Domain breakdown */}
+        <div className="card">
+          <div className="card-title" style={{ marginBottom:14 }}>Progress by Domain</div>
+          {domainStats.map(({ d, done, total:t, pct:dp }) => (
+            <div key={d} className="domain-bar">
+              <div className="domain-bar-label">D{d}</div>
+              <div className="domain-bar-name">{DOMAIN_INFO[d].name}</div>
+              <div className="domain-bar-track">
+                <div className="domain-bar-fill" style={{ width:`${dp}%`, background: DOMAIN_INFO[d].color }} />
+              </div>
+              <div className="domain-bar-pct">{dp}%</div>
+              <div style={{ fontSize:11, color:'var(--text3)', width:40, textAlign:'right' }}>{done}/{t}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Habit summary */}
+        <div className="card">
+          <div className="card-title" style={{ marginBottom:14 }}>Study Habit Score</div>
+          <div style={{ display:'flex', alignItems:'baseline', gap:8, marginBottom:12 }}>
+            <span className="stat-val" style={{ fontSize:40, color:'var(--accent2)' }}>{Math.round((habitDone/habitTotal)*100)}</span>
+            <span style={{ fontSize:18, color:'var(--text3)', fontWeight:700 }}>%</span>
+          </div>
+          <ProgressBar pct={Math.round((habitDone/habitTotal)*100)} h={6} />
+          <div className="stat-sub" style={{ marginTop:8 }}>{habitDone} habits logged of {habitTotal} possible</div>
+          <div style={{ marginTop:16, display:'flex', flexDirection:'column', gap:8 }}>
+            {HABITS.map((h, i) => {
+              const cnt = Object.values(data.habits).filter(arr => arr[i]).length;
+              return (
+                <div key={i} style={{ display:'flex', alignItems:'center', gap:8 }}>
+                  <span style={{ fontSize:12, flex:1 }}>{h}</span>
+                  <span className="mono" style={{ fontSize:11, color:'var(--accent2)' }}>{cnt}/{STUDY_PLAN.length}</span>
+                  <div style={{ width:80 }}><ProgressBar pct={Math.round((cnt/STUDY_PLAN.length)*100)} h={4} /></div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Quick status grid */}
+      <div className="card">
+        <div className="card-title" style={{ marginBottom:14 }}>45-Day Heatmap</div>
+        <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+          {STUDY_PLAN.map(r => {
+            const s = statuses[r.day];
+            const color = s === 'completed' ? 'var(--green)' : s === 'in-progress' ? 'var(--yellow)' : 'var(--surface3)';
+            const border = s === 'completed' ? 'rgba(16,185,129,0.3)' : s === 'in-progress' ? 'rgba(245,158,11,0.3)' : 'var(--border)';
+            return (
+              <div key={r.day} title={`Day ${r.day}: ${r.topic}`}
+                style={{
+                  width:36, height:36, borderRadius:8, background: color,
+                  border:`1px solid ${border}`, display:'flex', alignItems:'center',
+                  justifyContent:'center', fontSize:11, fontWeight:700,
+                  color: s === 'not-started' ? 'var(--text3)' : 'white',
+                  fontFamily:'JetBrains Mono', cursor:'default', transition:'all 0.2s',
+                }}>
+                {r.day}
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display:'flex', gap:16, marginTop:14, fontSize:12, color:'var(--text3)' }}>
+          <span style={{ display:'flex', alignItems:'center', gap:5 }}><span style={{ width:12,height:12,borderRadius:3,background:'var(--surface3)',display:'inline-block'}} />Not Started</span>
+          <span style={{ display:'flex', alignItems:'center', gap:5 }}><span style={{ width:12,height:12,borderRadius:3,background:'var(--yellow)',display:'inline-block'}} />In Progress</span>
+          <span style={{ display:'flex', alignItems:'center', gap:5 }}><span style={{ width:12,height:12,borderRadius:3,background:'var(--green)',display:'inline-block'}} />Completed</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StudyRow({ row, status, note, habits, onStatus, onNote, onHabit }) {
+  const di = DOMAIN_INFO[row.domain];
+  return (
+    <tr className={`row-${status}`}>
+      <td><span className="day-num">D{String(row.day).padStart(2,'0')}</span></td>
+      <td>
+        <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+          <span className="domain-dot" style={{ background:di.color }} />
+          <span style={{ fontSize:12, fontWeight:600, color:di.color }}>D{row.domain}</span>
+        </div>
+      </td>
+      <td>
+        <div className="topic-cell">
+          <div style={{ fontWeight:600 }}>{row.topic}</div>
+          <div className="chapter"><span className="mono">{row.chapter}</span> · {row.desc}</div>
+        </div>
+      </td>
+      <td>
+        <button
+          className={`status-btn ${STATUS_CLASSES[status]}`}
+          onClick={() => onStatus(row.day, STATUS_CYCLE[status])}
+        >
+          {STATUS_LABELS[status]}
+        </button>
+      </td>
+      <td>
+        <div className="habit-row">
+          {HABITS.map((h,i) => (
+            <span key={i} className={`habit-chip ${habits[i] ? 'checked' : ''}`}
+              onClick={() => onHabit(row.day, i)}
+              title={h}>
+              {habits[i] ? '✓' : '○'} {h.split(' ')[0]}
+            </span>
+          ))}
+        </div>
+      </td>
+      <td>
+        <textarea className="notes-input"
+          value={note}
+          onChange={e => onNote(row.day, e.target.value)}
+          placeholder="Add notes…"
+        />
+      </td>
+    </tr>
+  );
+}
+
+function StudyTable({ data, onStatus, onNote, onHabit }) {
+  const [domainFilter, setDomainFilter] = useState(0);
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filtered = useMemo(() => STUDY_PLAN.filter(r => {
+    if (domainFilter && r.domain !== domainFilter) return false;
+    if (statusFilter !== "all" && data.statuses[r.day] !== statusFilter) return false;
+    return true;
+  }), [domainFilter, statusFilter, data.statuses]);
+
+  return (
+    <div>
+      <div className="filter-bar">
+        <button className={`filter-chip ${domainFilter === 0 ? 'active' : ''}`} onClick={() => setDomainFilter(0)}>All Domains</button>
+        {[1,2,3,4,5].map(d => (
+          <button key={d} className={`filter-chip ${domainFilter === d ? 'active' : ''}`}
+            onClick={() => setDomainFilter(d)}
+            style={{ borderColor: domainFilter===d ? DOMAIN_INFO[d].color : undefined,
+                     background: domainFilter===d ? DOMAIN_INFO[d].color : undefined }}>
+            Domain {d}
+          </button>
+        ))}
+        <div style={{ marginLeft:'auto', display:'flex', gap:6 }}>
+          {["all","not-started","in-progress","completed"].map(s => (
+            <button key={s} className={`filter-chip ${statusFilter===s ? 'active' : ''}`}
+              onClick={() => setStatusFilter(s)} style={{ fontSize:11 }}>
+              {s === "all" ? "All" : STATUS_LABELS[s]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{ overflowX:'auto', borderRadius:'var(--radius)', border:'1px solid var(--border)', background:'var(--surface)' }}>
+        <table className="study-table" style={{ borderRadius: 'var(--radius)' }}>
+          <thead>
+            <tr>
+              <th style={{ width:60 }}>Day</th>
+              <th style={{ width:70 }}>Domain</th>
+              <th>Topic</th>
+              <th style={{ width:150 }}>Status</th>
+              <th style={{ width:280 }}>Daily Habits</th>
+              <th style={{ width:180 }}>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0
+              ? <tr><td colSpan={6}><div className="empty-state"><div className="empty-icon">🔍</div><div className="empty-text">No days match your filter</div></div></td></tr>
+              : filtered.map(row => (
+                <StudyRow key={row.day} row={row}
+                  status={data.statuses[row.day]}
+                  note={data.notes[row.day]}
+                  habits={data.habits[row.day]}
+                  onStatus={onStatus} onNote={onNote} onHabit={onHabit}
+                />
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function WeeklyTracker({ data, onWeekNote }) {
+  return (
+    <div className="grid-3" style={{ gap:16 }}>
+      {WEEKS.map((w, wi) => {
+        const wDays = STUDY_PLAN.filter(r => r.day >= w.days[0] && r.day <= w.days[1]);
+        const done = wDays.filter(r => data.statuses[r.day] === "completed").length;
+        const inProg = wDays.filter(r => data.statuses[r.day] === "in-progress").length;
+        const pct = Math.round((done / wDays.length) * 100);
+        const domColor = ["#3b82f6","#8b5cf6","#06b6d4","#10b981","#f59e0b","#ef4444"][wi];
+        return (
+          <div key={wi} className="week-card">
+            <div className="week-header">
+              <div>
+                <div className="week-title">{w.label}</div>
+                <div style={{ fontSize:11, color:'var(--text3)', marginTop:2 }}>{w.dates} · {w.theme}</div>
+              </div>
+              <div style={{ textAlign:'right' }}>
+                <span style={{ fontSize:22, fontWeight:800, color: pct===100 ? 'var(--green2)' : 'var(--text)' }}>{pct}%</span>
+              </div>
+            </div>
+            <ProgressBar pct={pct} h={6} />
+            <div style={{ display:'flex', gap:8, marginTop:8 }}>
+              <span className="badge badge-green">{done} done</span>
+              {inProg > 0 && <span className="badge badge-yellow">{inProg} in progress</span>}
+              <span className="badge badge-gray">{wDays.length - done - inProg} left</span>
+            </div>
+            <textarea className="week-notes"
+              rows={2}
+              placeholder="Weekly notes, goals, reflections…"
+              value={data.weekNotes[wi+1] || ""}
+              onChange={e => onWeekNote(wi+1, e.target.value)}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── MAIN APP ─────────────────────────────────────────────────────────────────
+function App() {
+  const [data, setData] = useState(initData);
+  const [tab, setTab] = useState("dashboard");
+  const [dark, setDark] = useState(true);
+  const [showReset, setShowReset] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    document.documentElement.className = dark ? '' : 'light';
+  }, [dark]);
+
+  useEffect(() => {
+    saveData(data);
+  }, [data]);
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+  }, []);
+
+  const setStatus = useCallback((day, status) => {
+    setData(d => ({ ...d, statuses: { ...d.statuses, [day]: status } }));
+    if (status === "completed") showToast(`Day ${day} marked complete! 🎉`);
+  }, [showToast]);
+
+  const setNote = useCallback((day, val) => {
+    setData(d => ({ ...d, notes: { ...d.notes, [day]: val } }));
+  }, []);
+
+  const setHabit = useCallback((day, idx) => {
+    setData(d => {
+      const h = [...d.habits[day]];
+      h[idx] = !h[idx];
+      return { ...d, habits: { ...d.habits, [day]: h } };
+    });
+  }, []);
+
+  const setWeekNote = useCallback((week, val) => {
+    setData(d => ({ ...d, weekNotes: { ...d.weekNotes, [week]: val } }));
+  }, []);
+
+  const handleReset = () => {
+    setData(initData());
+    setShowReset(false);
+    showToast("Progress reset successfully");
+  };
+
+  const exportJSON = () => {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'secplus_progress.json';
+    a.click();
+    showToast("Progress exported as JSON");
+  };
+
+  const total = STUDY_PLAN.length;
+  const completed = Object.values(data.statuses).filter(s => s === "completed").length;
+  const pct = Math.round((completed/total)*100);
+
+  const TABS = [
+    { id:"dashboard", label:"Dashboard", icon:"📊" },
+    { id:"study", label:"Study Plan", icon:"📋" },
+    { id:"weekly", label:"Weekly Tracker", icon:"📅" },
+  ];
+
+  return (
+    <div className="app-shell">
+      {/* Sidebar */}
+      <aside className={`sidebar ${sidebarOpen ? '' : 'sidebar-collapsed'}`}>
+        <div className="sidebar-logo">
+          <div className="logo-icon">🛡️</div>
+          {sidebarOpen && (
+            <div className="logo-text">
+              Security+
+              <div className="logo-sub">SY0-701 Study Tracker</div>
+            </div>
+          )}
+        </div>
+        <div className="nav-section">
+          {sidebarOpen && <div className="nav-label">Navigation</div>}
+          {TABS.map(t => (
+            <div key={t.id} className={`nav-item ${tab===t.id?'active':''}`} onClick={() => setTab(t.id)}>
+              <span className="nav-icon">{t.icon}</span>
+              {sidebarOpen && <span>{t.label}</span>}
+            </div>
+          ))}
+        </div>
+        {sidebarOpen && (
+          <div className="nav-section" style={{ marginTop:'auto', borderTop:'1px solid var(--border)' }}>
+            <div className="nav-label">Progress</div>
+            <div style={{ padding:'8px 10px' }}>
+              <div style={{ display:'flex', justifyContent:'space-between', marginBottom:6 }}>
+                <span style={{ fontSize:12, color:'var(--text3)' }}>Overall</span>
+                <span className="mono" style={{ fontSize:12, color:'var(--accent2)', fontWeight:700 }}>{pct}%</span>
+              </div>
+              <ProgressBar pct={pct} h={5} glow />
+              <div style={{ marginTop:6, fontSize:11, color:'var(--text3)' }}>{completed}/{total} days</div>
+            </div>
+          </div>
+        )}
+      </aside>
+
+      {/* Main */}
+      <div className="main">
+        {/* Top bar */}
+        <div className="top-bar">
+          <button className="btn btn-ghost btn-sm" onClick={() => setSidebarOpen(o => !o)}>
+            {sidebarOpen ? '◀' : '▶'}
+          </button>
+          <div className="topbar-title">
+            {TABS.find(t => t.id === tab)?.icon} {TABS.find(t => t.id === tab)?.label}
+          </div>
+          <div className="topbar-actions">
+            <div className="streak-badge">
+              🔥 {completed} day{completed !== 1 ? 's' : ''} completed
+            </div>
+            <button className="btn btn-ghost btn-sm" onClick={exportJSON} title="Export JSON">💾 Export</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setShowReset(true)} title="Reset">🗑️ Reset</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setDark(d => !d)} title="Toggle theme">
+              {dark ? '☀️' : '🌙'}
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="content">
+          {tab === "dashboard" && <Dashboard data={data} />}
+          {tab === "study" && (
+            <StudyTable data={data} onStatus={setStatus} onNote={setNote} onHabit={setHabit} />
+          )}
+          {tab === "weekly" && (
+            <WeeklyTracker data={data} onWeekNote={setWeekNote} />
+          )}
+        </div>
+      </div>
+
+      {showReset && <ResetModal onConfirm={handleReset} onCancel={() => setShowReset(false)} />}
+      {toast && <Toast msg={toast} onClose={() => setToast(null)} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
